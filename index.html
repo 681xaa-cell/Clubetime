@@ -1,0 +1,17 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Club Time</title>
+<style>body{margin:0;background:#10131a;color:#fff;font-family:sans-serif;text-align:center;padding:16px}.c{background:#1b202b;border-radius:16px;padding:14px;margin-bottom:14px}.t{font-size:44px;font-variant-numeric:tabular-nums}.s{font-size:28px;color:#5ee08a;margin:6px 0 12px}button{font-size:22px;width:100%;padding:16px;border:0;border-radius:14px;color:#fff;background:#1f9d55}.stop{background:#d64545}.r{margin-top:10px;font-size:18px}#h div{border-bottom:1px solid #333;padding:8px 0;text-align:left}#x{background:#444;font-size:16px;margin-top:12px}</style></head><body>
+<h2>Club Time — 1 soat: 40 000 so'm</h2><div id="a"></div><h3>Tarix</h3><div id="j"></div><div id="h"></div><button id="x">Tarixni tozalash</button>
+<script>
+const N=2,NARX=40000;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let st=get('st2',[null,null]),hist=get('hist',[]);
+const sum=ms=>Math.round(Math.floor(ms/1000)*NARX/3600),money=n=>n.toLocaleString('ru-RU')+" so'm";
+const fmt=ms=>{const x=Math.floor(ms/1000);return [x/3600,x/60%60,x%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')};
+const date=t=>new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const cards=[...Array(N)].map((_,i)=>{const c=document.createElement('div');c.className='c';c.innerHTML='<h3>'+(i+1)+'-joy</h3><div class="t">00:00:00</div><div class="s">0 so\'m</div><button></button><div class="r"></div>';document.getElementById('a').append(c);const q=s=>c.querySelector(s),o={t:q('.t'),s:q('.s'),b:q('button'),r:q('.r')};
+o.b.onclick=()=>{if(st[i]===null){st[i]=Date.now();o.r.textContent=''}else{const e=Date.now(),d=e-st[i];hist.unshift({j:i+1,a:st[i],b:e,p:sum(d)});o.t.textContent=fmt(d);o.s.textContent=money(sum(d));o.r.textContent="To'lov: "+money(sum(d));st[i]=null;set('hist',hist);history_()}set('st2',st);tick()};return o});
+function tick(){cards.forEach((o,i)=>{const on=st[i]!==null;o.b.textContent=on?'TUGATISH':'START';o.b.className=on?'stop':'';if(on){const d=Date.now()-st[i];o.t.textContent=fmt(d);o.s.textContent=money(sum(d))}})}
+function history_(){const today=new Date().toDateString();document.getElementById('j').textContent='Bugun jami: '+money(hist.filter(x=>new Date(x.b).toDateString()===today).reduce((s,x)=>s+x.p,0));document.getElementById('h').innerHTML=hist.map(x=>'<div>'+x.j+'-joy · '+date(x.a)+' → '+date(x.b)+'<br>'+fmt(x.b-x.a)+' · <b>'+money(x.p)+'</b></div>').join('')}
+document.getElementById('x').onclick=()=>{if(confirm("Tarix o'chirilsinmi?")){hist=[];set('hist',hist);history_()}};
+history_();tick();setInterval(tick,500);
+</script></body></html>
